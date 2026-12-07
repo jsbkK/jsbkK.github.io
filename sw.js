@@ -12,7 +12,7 @@
  *  - 绝不对 HTML 导航 / *.html / *.json 用 Cache-First（文章页与索引必须能更新）
  */
 
-const VERSION = 'gamezone-v12';
+const VERSION = 'gamezone-v13';
 const OFFLINE_URL = '/offline/';
 
 self.addEventListener('install', (event) => {
