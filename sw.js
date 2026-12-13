@@ -1,5 +1,5 @@
 /**
- * Service Worker —— gamezone-v12
+ * Service Worker —— gamezone-v14
  *
  * 关键背景：旧站 8/9 个页面注册过 /sw.js（gamezone-cache-v5，缓存优先）。
  * 如果新站不在根路径提供 /sw.js，浏览器不会卸载旧 SW，用户可能一直看到旧页面。
