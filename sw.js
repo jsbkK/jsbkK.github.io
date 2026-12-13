@@ -8,11 +8,12 @@
  * 策略：
  *  - /_astro/*、/fonts/*、/guides/*、/images/*、/screenshots/*（不可变静态资源）：Cache-First
  *  - /search-index.json：Stale-While-Revalidate（命中即返，后台用 waitUntil 刷新）
- *  - HTML 导航请求：Network-First（有网取最新版并写回缓存，断网回退缓存再回退 /offline/）
+ *  - HTML 导航请求：Network-First + 超时回退（网络 1.5s 内返回则用最新版；超时先回缓存，
+ *    后台 waitUntil 继续刷新，下次访问即最新。慢线路回访秒开，快线路内容始终新鲜）
  *  - 绝不对 HTML 导航 / *.html / *.json 用 Cache-First（文章页与索引必须能更新）
  */
 
-const VERSION = 'gamezone-v13';
+const VERSION = 'gamezone-v14';
 const OFFLINE_URL = '/offline/';
 
 self.addEventListener('install', (event) => {
@@ -37,6 +38,10 @@ self.addEventListener('activate', (event) => {
           .map((n) => caches.delete(n))
       );
       await self.clients.claim();
+      // 导航预加载：SW 启动与页面请求并行，省掉 SW 冷启动的串行等待
+      if (self.registration.navigationPreload) {
+        await self.registration.navigationPreload.enable();
+      }
     })()
   );
 });
@@ -118,26 +123,41 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // HTML 导航：Network-First —— 有网始终取最新版并写回缓存，断网/失败才回退缓存与离线页。
-  // 旧的 Stale-While-Revalidate 会先返回旧页；后台刷新没有被 waitUntil 保护，SW 在
-  // respondWith 兑现后即被回收，cache.put 常被打断，内容站每天发文后移动端一直看到上一版。
+  // HTML 导航：Network-First + 超时回退。
+  // GitHub Pages 国内访问 TTFB 约 1s 且线路不稳（2026-12-13 实测），纯 Network-First
+  // 让回访用户每次都干等网络。改为：网络 1.5s 内返回 → 用最新版；超时 → 先回缓存，
+  // 网络请求继续在 waitUntil 里完成并写回缓存，下次访问就是最新版。
+  // ★ waitUntil 必须在事件分发期同步挂上（历史坑：respondWith 兑现后 SW 随时被回收，
+  //   裸 fetch().then(cache.put) 会被打断，缓存永不更新）。
   if (request.mode === 'navigate') {
     event.respondWith(
       (async () => {
         const cache = await caches.open(VERSION);
-        try {
-          const res = await fetch(request);
-          if (res.ok) {
-            // 用 waitUntil 保住 SW 生命周期，确保缓存写入完成（离线回退才有内容）
-            event.waitUntil(cache.put(request, res.clone()));
+        const cached = await cache.match(request);
+        const update = (async () => {
+          try {
+            const pre = event.preloadResponse ? await event.preloadResponse : null;
+            const res = pre || (await fetch(request));
+            if (res && res.ok) await cache.put(request, res.clone());
+            return res;
+          } catch (err) {
+            return null;
           }
-          return res;
-        } catch (err) {
-          const cached = await cache.match(request);
-          if (cached) return cached;
+        })();
+        event.waitUntil(update);
+        if (!cached) {
+          const res = await update;
+          if (res) return res;
           const offline = await cache.match(OFFLINE_URL);
           return offline || Response.error();
         }
+        const TIMEOUT = 1500;
+        const winner = await Promise.race([
+          update,
+          new Promise((r) => setTimeout(() => r('timeout'), TIMEOUT)),
+        ]);
+        if (winner && winner !== 'timeout') return winner;
+        return cached; // 慢线路先回缓存，update 在后台继续刷新
       })()
     );
   }
