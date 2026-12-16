@@ -70,7 +70,45 @@
       /* 老浏览器不支持媒体查询监听时忽略 */
     }
   })();
-</script><script data-goatcounter="https://jsbkk.goatcounter.com/count" async src="/count.js"></script><style>.pager[data-astro-cid-husxmhl5]{justify-content:center;align-items:center;gap:var(--s3);margin-top:var(--s6);flex-wrap:wrap;display:flex}.pager__btn[data-astro-cid-husxmhl5]{color:var(--text-2);padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r-sm);justify-content:center;align-items:center;min-height:44px;font-size:.9rem;display:inline-flex}.pager__btn[data-astro-cid-husxmhl5]:hover{color:var(--text);border-color:var(--line-strong)}.pager__list[data-astro-cid-husxmhl5]{align-items:center;gap:var(--s1);flex-wrap:wrap;display:flex}.pager__num[data-astro-cid-husxmhl5]{text-align:center;min-width:44px;min-height:44px;color:var(--text-2);padding:var(--s2) var(--s2);border-radius:var(--r-sm);justify-content:center;align-items:center;font-size:.9rem;display:inline-flex}.pager__num[data-astro-cid-husxmhl5]:hover{color:var(--text);background:var(--surface-2)}.pager__num[data-astro-cid-husxmhl5].is-current{color:var(--accent-hover);background:var(--accent-dim);font-weight:600}
+</script><script>
+      (function () {
+        var MAX = 3;
+        var DELAY = [800, 2000, 4000];
+        function retry(img) {
+          if (!img || img.tagName !== 'IMG') return;
+          var n = parseInt(img.getAttribute('data-retry') || '0', 10);
+          if (n >= MAX) return;
+          img.setAttribute('data-retry', String(n + 1));
+          setTimeout(function () {
+            var bust = 'r=' + (n + 1) + '-' + Date.now();
+            var srcset = img.getAttribute('srcset');
+            if (srcset) {
+              img.setAttribute(
+                'srcset',
+                srcset
+                  .split(',')
+                  .map(function (part) {
+                    var t = part.trim().split(/\s+/);
+                    if (!t[0]) return '';
+                    var u = t[0].split('?')[0] + '?' + bust;
+                    return [u, t[1]].filter(Boolean).join(' ');
+                  })
+                  .join(', ')
+              );
+            }
+            var src = img.getAttribute('src');
+            if (src) img.setAttribute('src', src.split('?')[0] + '?' + bust);
+          }, DELAY[n] || 4000);
+        }
+        document.addEventListener(
+          'error',
+          function (e) {
+            if (e.target && e.target.tagName === 'IMG') retry(e.target);
+          },
+          true
+        );
+      })();
+    </script><script data-goatcounter="https://jsbkk.goatcounter.com/count" async src="/count.js"></script><style>.pager[data-astro-cid-husxmhl5]{justify-content:center;align-items:center;gap:var(--s3);margin-top:var(--s6);flex-wrap:wrap;display:flex}.pager__btn[data-astro-cid-husxmhl5]{color:var(--text-2);padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r-sm);justify-content:center;align-items:center;min-height:44px;font-size:.9rem;display:inline-flex}.pager__btn[data-astro-cid-husxmhl5]:hover{color:var(--text);border-color:var(--line-strong)}.pager__list[data-astro-cid-husxmhl5]{align-items:center;gap:var(--s1);flex-wrap:wrap;display:flex}.pager__num[data-astro-cid-husxmhl5]{text-align:center;min-width:44px;min-height:44px;color:var(--text-2);padding:var(--s2) var(--s2);border-radius:var(--r-sm);justify-content:center;align-items:center;font-size:.9rem;display:inline-flex}.pager__num[data-astro-cid-husxmhl5]:hover{color:var(--text);background:var(--surface-2)}.pager__num[data-astro-cid-husxmhl5].is-current{color:var(--accent-hover);background:var(--accent-dim);font-weight:600}
 h1[data-astro-cid-ulzwi3xv]{font-size:1.5rem}.tag-cloud[data-astro-cid-ulzwi3xv]{align-items:center;gap:var(--s2);margin-top:var(--s4);flex-wrap:wrap;display:flex}.tag-cloud__label[data-astro-cid-ulzwi3xv]{color:var(--text-3);font-size:.8rem}.tag-cloud[data-astro-cid-ulzwi3xv] .tag--ghost[data-astro-cid-ulzwi3xv]{cursor:pointer;color:var(--text-2);background:0 0;text-decoration:none}.tag-cloud[data-astro-cid-ulzwi3xv] .tag--ghost[data-astro-cid-ulzwi3xv]:hover{color:var(--accent-hover);border-color:var(--accent)}.browse-links[data-astro-cid-ulzwi3xv]{margin-top:var(--s6);text-align:center}.browse-links[data-astro-cid-ulzwi3xv] a[data-astro-cid-ulzwi3xv]{color:var(--accent-hover)}.browse-links[data-astro-cid-ulzwi3xv] a[data-astro-cid-ulzwi3xv]:hover{text-decoration:underline}
 </style><link rel="stylesheet" href="/_astro/BaseLayout.h7rh6qJt.css"><style>@layer astro.images{:where([data-astro-image]){height:auto}:where([data-astro-image=full-width]){width:100%}:where([data-astro-image=constrained]){max-width:100%}[data-astro-image-fit=fill]{object-fit:fill}[data-astro-image-fit=contain]{object-fit:contain}[data-astro-image-fit=cover]{object-fit:cover}[data-astro-image-fit=scale-down]{object-fit:scale-down}[data-astro-image-pos=top]{object-position:top}[data-astro-image-pos=bottom]{object-position:bottom}[data-astro-image-pos=left]{object-position:left}[data-astro-image-pos=right]{object-position:right}[data-astro-image-pos=center]{object-position:center}[data-astro-image-pos=top-bottom]{object-position:top bottom}[data-astro-image-pos=top-left]{object-position:top left}[data-astro-image-pos=top-right]{object-position:top right}[data-astro-image-pos=top-center]{object-position:top center}[data-astro-image-pos=bottom-top]{object-position:bottom top}[data-astro-image-pos=bottom-left]{object-position:bottom left}[data-astro-image-pos=bottom-right]{object-position:bottom right}[data-astro-image-pos=bottom-center]{object-position:bottom center}[data-astro-image-pos=left-top]{object-position:left top}[data-astro-image-pos=left-bottom]{object-position:left bottom}[data-astro-image-pos=left-right]{object-position:left right}[data-astro-image-pos=left-center]{object-position:left center}[data-astro-image-pos=right-top]{object-position:right top}[data-astro-image-pos=right-bottom]{object-position:right bottom}[data-astro-image-pos=right-left]{object-position:right left}[data-astro-image-pos=right-center]{object-position:right center}[data-astro-image-pos=center-top]{object-position:center top}[data-astro-image-pos=center-bottom]{object-position:center bottom}[data-astro-image-pos=center-left]{object-position:center left}[data-astro-image-pos=center-right]{object-position:center right}}
 </style><link rel="stylesheet" href="/_astro/ArticleCard.CGzJywKk.css"></head> <body data-astro-cid-z4jru4n3> <a href="#main" class="skip-link" data-astro-cid-z4jru4n3>跳到主要内容</a> <header class="site-header" data-astro-cid-nen7h5rs> <div class="container site-header__inner" data-astro-cid-nen7h5rs> <a href="/" class="logo" aria-label="白粥游戏测评 首页" data-astro-cid-nen7h5rs> <span class="logo-text" data-astro-cid-nen7h5rs>BAIZHOU</span> <span class="logo-sub" data-astro-cid-nen7h5rs>白粥游戏测评</span> </a> <nav class="nav" aria-label="主导航" data-astro-cid-nen7h5rs> <ul class="nav__list" data-astro-cid-nen7h5rs> <li data-astro-cid-nen7h5rs> <a href="/" class="nav__link" data-astro-cid-nen7h5rs> 首页 </a> </li><li data-astro-cid-nen7h5rs> <a href="/games/" class="nav__link" data-astro-cid-nen7h5rs> 游戏库 </a> </li><li data-astro-cid-nen7h5rs> <a href="/guides/" class="nav__link is-active" aria-current="page" data-astro-cid-nen7h5rs> 攻略 </a> </li><li data-astro-cid-nen7h5rs> <a href="/about/" class="nav__link" data-astro-cid-nen7h5rs> 关于 </a> </li><li data-astro-cid-nen7h5rs> <a href="/community/" class="nav__link" data-astro-cid-nen7h5rs> 社区 </a> </li> </ul> </nav> <div class="site-header__actions" data-astro-cid-nen7h5rs> <!-- aria-pressed 表达「当前是否浅色主题」。主题由客户端（系统偏好 / localStorage）决定，

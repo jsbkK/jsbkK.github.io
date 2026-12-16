@@ -1,5 +1,5 @@
 /**
- * Service Worker —— gamezone-v14
+ * Service Worker —— gamezone-v15
  *
  * 关键背景：旧站 8/9 个页面注册过 /sw.js（gamezone-cache-v5，缓存优先）。
  * 如果新站不在根路径提供 /sw.js，浏览器不会卸载旧 SW，用户可能一直看到旧页面。
@@ -11,9 +11,12 @@
  *  - HTML 导航请求：Network-First + 超时回退（网络 1.5s 内返回则用最新版；超时先回缓存，
  *    后台 waitUntil 继续刷新，下次访问即最新。慢线路回访秒开，快线路内容始终新鲜）
  *  - 绝不对 HTML 导航 / *.html / *.json 用 Cache-First（文章页与索引必须能更新）
+ *
+ * v15（2026-12-16）：GitHub Pages 国内线路偶发丢连接（实测 12s 只下 16KB / 直接超时），
+ *   新封面没进缓存就会一直破图。给静态资源与导航抓取都加 3 次退避重试。
  */
 
-const VERSION = 'gamezone-v14';
+const VERSION = 'gamezone-v15';
 const OFFLINE_URL = '/offline/';
 
 self.addEventListener('install', (event) => {
@@ -72,13 +75,21 @@ self.addEventListener('fetch', (event) => {
         const cache = await caches.open(VERSION);
         const hit = await cache.match(request);
         if (hit) return hit;
-        try {
-          const res = await fetch(request);
-          if (res.ok) cache.put(request, res.clone());
-          return res;
-        } catch (err) {
-          return hit || Response.error();
+        // 线路抖动：抓取失败退避重试 3 次（500ms / 1000ms）
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            const res = await fetch(request);
+            if (res.ok) {
+              cache.put(request, res.clone());
+              return res;
+            }
+            if (res.status === 404 || res.status === 410) return res; // 真不存在，重试无意义
+          } catch (err) {
+            /* 网络错误，下面继续重试 */
+          }
+          if (attempt < 2) await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
         }
+        return hit || Response.error();
       })()
     );
     return;
@@ -135,14 +146,18 @@ self.addEventListener('fetch', (event) => {
         const cache = await caches.open(VERSION);
         const cached = await cache.match(request);
         const update = (async () => {
-          try {
-            const pre = event.preloadResponse ? await event.preloadResponse : null;
-            const res = pre || (await fetch(request));
-            if (res && res.ok) await cache.put(request, res.clone());
-            return res;
-          } catch (err) {
-            return null;
+          for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+              const pre = attempt === 0 && event.preloadResponse ? await event.preloadResponse : null;
+              const res = pre || (await fetch(request));
+              if (res && res.ok) await cache.put(request, res.clone());
+              if (res) return res;
+            } catch (err) {
+              /* 网络错误，再试一次 */
+            }
+            await new Promise((r) => setTimeout(r, 600));
           }
+          return null;
         })();
         event.waitUntil(update);
         if (!cached) {
