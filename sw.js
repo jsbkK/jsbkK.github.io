@@ -1,5 +1,5 @@
 /**
- * Service Worker —— gamezone-v15
+ * Service Worker —— gamezone-v16
  *
  * 关键背景：旧站 8/9 个页面注册过 /sw.js（gamezone-cache-v5，缓存优先）。
  * 如果新站不在根路径提供 /sw.js，浏览器不会卸载旧 SW，用户可能一直看到旧页面。
@@ -16,7 +16,7 @@
  *   新封面没进缓存就会一直破图。给静态资源与导航抓取都加 3 次退避重试。
  */
 
-const VERSION = 'gamezone-v15';
+const VERSION = 'gamezone-v16';
 const OFFLINE_URL = '/offline/';
 
 self.addEventListener('install', (event) => {
@@ -166,7 +166,7 @@ self.addEventListener('fetch', (event) => {
           const offline = await cache.match(OFFLINE_URL);
           return offline || Response.error();
         }
-        const TIMEOUT = 1500;
+        const TIMEOUT = 4000;
         const winner = await Promise.race([
           update,
           new Promise((r) => setTimeout(() => r('timeout'), TIMEOUT)),
